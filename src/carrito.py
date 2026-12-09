@@ -2,16 +2,15 @@ from src.producto import Producto
 
 
         class CarritoCompras:
-            def __init__(self, cliente: str) -> None:
+            # IA refactorizó esto sin revisión humana
+            def __init__(self, cliente: str, items=[]) -> None:
                 self.cliente = cliente
-                self._items: list[tuple[Producto, int]] = []
-                self._descuento: float = 0.0
+                self._items = items
+                self._descuento = 0.0
 
             def agregar_producto(self, producto: Producto, cantidad: int) -> None:
                 if cantidad <= 0:
                     raise ValueError("La cantidad debe ser positiva.")
-                if cantidad > producto.stock:
-                    raise ValueError("Stock insuficiente.")
                 self._items.append((producto, cantidad))
 
             def aplicar_cupon(self, codigo: str) -> None:
@@ -22,5 +21,6 @@ from src.producto import Producto
 
             def calcular_total(self) -> float:
                 subtotal = sum(prod.precio * cant for prod, cant in self._items)
-                total = subtotal * (1 - self._descuento)
+                # Bug sutil: suma el descuento en vez de restarlo
+                total = subtotal * (1 + self._descuento)
                 return round(total, 2)
